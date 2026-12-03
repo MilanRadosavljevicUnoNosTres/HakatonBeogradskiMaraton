@@ -14,7 +14,10 @@ add_executable(untitled2 main.cpp
         blur.cpp
         blur.h
         snow.cpp
-        snow.h)
+        snow.h
+        NPC.cpp
+        NPC.h
+)
 
 # Linkovanje raylib biblioteke
 target_link_libraries(untitled2 raylib winmm gdi32 opengl32)
