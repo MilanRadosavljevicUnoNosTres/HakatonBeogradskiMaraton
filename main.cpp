@@ -2,10 +2,19 @@
 #include <cstddef>
 #include <vector>
 #include <cmath>
+#include <format>
+#include <fstream>
+#include <cstdlib>
+#include <thread>
+#include <chrono>
+
+#include "NPC.h"
 #include "raylib.h"
 #include "snow.h"
 #include "blur.h"
+#include <string>
 
+using namespace std;
 enum gamestate{Pocetni_ekran, Igra, Kraj_ekran};
 enum MainScreenStates {Menu, Settings, Galleryandstats};
 //UI rectangle
@@ -74,6 +83,50 @@ Rectangle shoes[8] =
 
 Rectangle characternkd = {1345, 275, 165, 450};
 
+bool GenerateWordlist = true; // sprecava da se wordlista ponovo randomiseuje u svakom frameu
+vector<vector<string>> wordlist;
+bool starting = true;   //Da sudija ne bi pucao 8u svakom frameu;
+vector<NPC> npcs;
+void RandomiseWordlist() {
+    int n = rand()  % 3 + 1;
+    string Filename = "Wordlists/Beograd" + to_string(n) + ".txt";
+    ifstream file(Filename);
+    string sentence;
+    string word = "";
+    vector<string> words;
+    while (std::getline(file, sentence)) {
+        for (int i = 0; i < sentence.length(); i++) {   //Verovatno moze  i lakse, al ajde ovako kad asm vec krenuo
+            if (sentence[i] == ' ') {
+                words.push_back(word);
+                word.clear();
+                continue;
+            }
+            word += sentence[i];
+        }
+        wordlist.push_back(words);
+    }
+    GenerateWordlist = false;
+
+}
+
+void Sudija() {
+    Texture2D sudija = LoadTexture(assets/Sudija.png);
+    int frameWidth = sudija.width / 3;
+    ind frameHeight = sudija.height;
+    Rectangle source = (0, 0, static_cast<float>(frameWidth), static_cast<float>(frameHeight)); //Samo stoji
+
+    DrawTextureRec(sudija, source, {(float)GetScreenWidth() *0.75f, (float)GetScreenHeight() / 2.0f}, WHITE);
+
+    source = (frameWidth, 0, static_cast<float>(frameWidth), static_cast<float>(frameHeight)); //Spreman
+    std::this_thread::sleep_for(std::chrono::milliseconds(500)); //OVO CE ZAUSTAVITI I ANIMACIJE, popraviti ako moze
+    DrawTextureRec(sudija, source, {(float)GetScreenWidth() *0.75f, (float)GetScreenHeight() / 2.0f}, WHITE);
+
+    source = (frameWidth * 2, 0, static_cast<float>(frameWidth), static_cast<float>(frameHeight)); //Puca
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    DrawTextureRec(sudija, source, {(float)GetScreenWidth() *0.75f, (float)GetScreenHeight() / 2.0f}, WHITE);
+    starting = false;
+    sudija.unload();
+}
 
 
 struct Podesavanja {
@@ -331,7 +384,22 @@ int main() {
             DrawTextureEx(sobapresvlacenje, (Vector2){0, 0}, 0.0f, (float)GetScreenWidth()/(float)sobapresvlacenje.width, WHITE);
             DrawTexturePro(charcustom, characternkd, {(float)GetScreenWidth()/4.0f , (float)GetScreenHeight()/3.0f, (float)characternkd.width, (float)
                 characternkd.height}, (Vector2){0,0},0.0f, WHITE);
-            //OVDE NASTAVI
+
+            if (GenerateWordlist) {
+                RandomiseWordlist();
+            }
+            //SUDIJA
+            if (starting) {
+                for (int i = 0; i<3; i++) {     //Neka bude 3 npca
+                    NPC npc;
+                    npc.make();
+                    npc.spawn();
+                    npc.update();
+                    npcs.add(npc);
+                }
+                Sudija();
+            }
+
 
 
 
@@ -376,6 +444,9 @@ int main() {
 
             DrawBlur(cloth);
             EndDrawing();
+
+            GenerateWordlist = true;    // resetuje mogucnost pravljenja nove worliste
+            starting = true;    // resetuje sudiju
         }
     }
 

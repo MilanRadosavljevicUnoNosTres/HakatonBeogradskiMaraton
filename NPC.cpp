@@ -18,7 +18,7 @@ void make(NPS& npc, float screenWidth, float screenHeight, Rectangle character) 
 
 
     npc.x = screenWidth / 2.0f;
-    npc.speed = static_cast<float>(rand() % 10);
+    npc.speed = static_cast<float>(rand() % 10 +1.0f);
     npc.width = character.width;
     npc.height = character.height;
 
@@ -27,7 +27,7 @@ void make(NPS& npc, float screenWidth, float screenHeight, Rectangle character) 
 
 }
 
-void spawn(NPC npc) {
+void spawn(NPC npc) {   //Mislim da ni nije neophodno, jer sam promeni glavnu ideju nakon ovoga
     Rectangle source = {npc.FrameWidth, npc.FrameHeight, npc.FrameWidth, npc.FrameHeight};
     DrawTextureRec(npc.character, source, {npc.x, npc.y}, WHITE);
 }
